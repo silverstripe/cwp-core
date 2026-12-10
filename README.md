@@ -34,7 +34,6 @@ A value your project has already set is left alone, so you can disable a feature
 | Basic authentication on test (UAT) environments | `CWP\Core\Control\CwpBasicAuthMiddleware` | The URL patterns this module protects on UAT stop applying, so there is no prompt on any route. `BasicAuth.entire_site_protected`, if your project sets it, still applies. Read the warning below before using this. |
 | `$Content.RichLinks` link markers | `CWP\Core\Extension\RichLinksExtension` | `RichLinks()` returns the content unchanged, so templates calling it keep working without file size or external link markers. |
 | `cwp` HTML editor configuration for CMS groups | `CWP\Core\Extension\CwpHtmlEditorConfig` | Groups without an explicit editor configuration fall back to the CMS default instead of `cwp`. |
-| Login attempt notifications in the CMS | `CWP\Core\Extension\LoginAttemptNotifications` | No `X-LoginAttemptNotifications` header, so the CMS shows nothing about recent login attempts. |
 | Atom output from `CwpAtomFeed` | `CWP\Core\Feed\CwpAtomFeed` | Feeds built with this class fall back to the RSS template, link tag and content type from `RSSFeed`. |
 | CWP stylesheet in the CMS | `CWP\Core\Config\CmsStylesConfig` | `cwp/cwp-core:css/custom.css` is not loaded into the admin interface. Other entries in `extra_requirements_css` are untouched. |
 | 24 minute session timeout, no CMS keepalive ping | `CWP\Core\Config\SessionConfig` | Sessions use the framework default of no timeout, and the CMS keeps the session alive while a window is open. |

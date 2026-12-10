@@ -20,10 +20,6 @@ CWP\Core\Extension\RichLinksExtension:
 CWP\Core\Extension\CwpHtmlEditorConfig:
   enabled: true
 
-# Login attempt notifications in the CMS
-CWP\Core\Extension\LoginAttemptNotifications:
-  enabled: true
-
 # Atom output for feeds built with CwpAtomFeed
 CWP\Core\Feed\CwpAtomFeed:
   enabled: true
