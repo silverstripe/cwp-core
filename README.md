@@ -62,6 +62,9 @@ CWP\Core\Control\InitialisationMiddleware:
   xss_protection_enabled: false
 ```
 
+### Secure domain
+On live environments where `CWP_SECURE_DOMAIN` is set, the login and API URLs redirect to HTTPS on that domain rather than on the site's own host. Test environments redirect to HTTPS on their own host. If your environment still sets `CWP_SECURE_DOMAIN` but should not move these URLs, remove the variable.
+
 ### Egress Proxy settings
 An egress proxy is enabled for all external requests made by Silverstripe CMS sites running on Silverstripe Cloud CCL. This means that by default, all HTTP requests made using `curl` or PHP's stream functions are routed via a proxy. In some cases this may not be desired (e.g. if you wish to communicate with localhost). By default, there are two exceptions to this proxy: `services.cwp.govt.nz` and `localhost`. These cover all standard platform use cases (e.g. searching via Solr).
 

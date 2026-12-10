@@ -7,7 +7,7 @@ use SilverStripe\Control\Middleware\CanonicalURLMiddleware;
 /**
  * Redirects the login and API URL patterns to HTTPS on test and live environments, and sends the
  * whole site to HTTPS on test where basic authentication would otherwise pass credentials in the
- * clear. CWP_SECURE_DOMAIN redirects those patterns to a specific domain.
+ * clear. On live, CWP_SECURE_DOMAIN redirects those patterns to a specific domain.
  *
  * Applied in _config/security.yml. Disabling stops this module forcing HTTPS at the application
  * layer; the platform still terminates TLS, but nothing redirects a plain HTTP request.
