@@ -13,16 +13,24 @@ class DocumentConverterConfig
     use FeatureToggle;
 
     /**
+     * The page class the document converter extension is applied to.
+     *
+     * @config
+     */
+    private static string $page_class = 'Page';
+
+    /**
      * @config
      */
     private static string $page_extension = 'SilverStripe\DocumentConverter\PageExtension';
 
     public static function apply(): void
     {
-        if (static::isEnabled() || !class_exists('Page')) {
+        $pageClass = static::config()->get('page_class');
+        if (static::isEnabled() || !class_exists($pageClass)) {
             return;
         }
 
-        static::removeFromArray('Page', 'extensions', [static::config()->get('page_extension')]);
+        static::removeFromArray($pageClass, 'extensions', [static::config()->get('page_extension')]);
     }
 }

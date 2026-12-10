@@ -3,7 +3,9 @@
 namespace CWP\Core\Tests\Config;
 
 use CWP\Core\Config\CmsStylesConfig;
+use CWP\Core\Config\DocumentConverterConfig;
 use CWP\Core\Config\LocaleConfig;
+use CWP\Core\Config\LoggingConfig;
 use CWP\Core\Config\MemberSecurityConfig;
 use CWP\Core\Config\OEmbedConfig;
 use CWP\Core\Config\PasswordEncryptionConfig;
@@ -13,6 +15,13 @@ use CWP\Core\Config\QueuedJobsConfig;
 use CWP\Core\Config\SessionConfig;
 use CWP\Core\Config\SslConfig;
 use CWP\Core\Config\TextExtractionConfig;
+use CWP\Core\Tests\Config\ConfigFeatureTest\ConverterExtension;
+use CWP\Core\Tests\Config\ConfigFeatureTest\DocumentConverterPage;
+use CWP\Core\Tests\Config\ConfigFeatureTest\OtherExtension;
+use Monolog\Handler\HandlerInterface;
+use Monolog\Handler\TestHandler;
+use Monolog\Logger;
+use Psr\Log\LoggerInterface;
 use SilverStripe\Admin\LeftAndMain;
 use SilverStripe\Control\Middleware\CanonicalURLMiddleware;
 use SilverStripe\Control\Session;
@@ -370,6 +379,58 @@ class ConfigFeatureTest extends SapphireTest
             QueuedJobsConfig::config()->get('runner_default'),
             $spec['properties']['queueRunner'],
             'A service with no runner cannot process jobs at all'
+        );
+    }
+
+    /**
+     * Check disabling LoggingConfig takes the syslog handler off the built logger and keeps any other handler
+     */
+    public function testDisablingLoggingConfigRemovesOnlyTheSyslogHandler()
+    {
+        $syslog = Injector::inst()->get(LoggingConfig::config()->get('handler_service'));
+        $other = new TestHandler();
+        Injector::inst()->registerService(new Logger('test', [$syslog, $other]), LoggerInterface::class);
+
+        Config::modify()->set(LoggingConfig::class, 'enabled', false);
+        LoggingConfig::apply();
+
+        $this->assertSame([$other], Injector::inst()->get(LoggerInterface::class)->getHandlers());
+    }
+
+    /**
+     * Check disabling LoggingConfig leaves the framework handler alone when its own handler is not configured
+     */
+    public function testDisablingLoggingConfigSkipsAnUnconfiguredHandlerService()
+    {
+        $framework = Injector::inst()->get(HandlerInterface::class);
+        $other = new TestHandler();
+        Injector::inst()->registerService(new Logger('test', [$framework, $other]), LoggerInterface::class);
+
+        Config::modify()->set(LoggingConfig::class, 'handler_service', 'Monolog\Handler\HandlerInterface.missing');
+        Config::modify()->set(LoggingConfig::class, 'enabled', false);
+        LoggingConfig::apply();
+
+        $this->assertSame([$framework, $other], Injector::inst()->get(LoggerInterface::class)->getHandlers());
+    }
+
+    /**
+     * Check disabling DocumentConverterConfig removes only the converter extension from the page class
+     */
+    public function testDisablingDocumentConverterConfigRemovesOnlyItsExtension()
+    {
+        Config::modify()->set(DocumentConverterConfig::class, 'page_class', DocumentConverterPage::class);
+        Config::modify()->set(DocumentConverterConfig::class, 'page_extension', ConverterExtension::class);
+        Config::modify()->set(DocumentConverterPage::class, 'extensions', [
+            OtherExtension::class,
+            ConverterExtension::class,
+        ]);
+
+        Config::modify()->set(DocumentConverterConfig::class, 'enabled', false);
+        DocumentConverterConfig::apply();
+
+        $this->assertSame(
+            [OtherExtension::class],
+            Config::inst()->get(DocumentConverterPage::class, 'extensions')
         );
     }
 

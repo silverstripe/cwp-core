@@ -44,12 +44,18 @@ class LoggingConfig
             ['%$' . static::config()->get('handler_service')],
         ]);
 
+        // Without the service there is no handler to remove, and fetching it would fail.
+        $handlerService = static::config()->get('handler_service');
+        if (static::injectorValue($handlerService, []) === null) {
+            return;
+        }
+
         $logger = Injector::inst()->get(LoggerInterface::class);
         if (!$logger instanceof Logger) {
             return;
         }
 
-        $handler = Injector::inst()->get(static::config()->get('handler_service'));
+        $handler = Injector::inst()->get($handlerService);
         $logger->setHandlers(array_values(array_filter(
             $logger->getHandlers(),
             fn ($pushed) => $pushed !== $handler
