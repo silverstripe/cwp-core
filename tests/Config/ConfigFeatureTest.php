@@ -435,6 +435,25 @@ class ConfigFeatureTest extends SapphireTest
     }
 
     /**
+     * Check disabling a feature keeps the extensions a class inherits from its parent
+     */
+    public function testDisablingAFeatureKeepsInheritedExtensions()
+    {
+        Config::modify()->set(DocumentConverterConfig::class, 'page_class', DocumentConverterPage::class);
+        Config::modify()->set(DocumentConverterConfig::class, 'page_extension', ConverterExtension::class);
+
+        $this->assertSame(
+            [OtherExtension::class, ConverterExtension::class],
+            DocumentConverterPage::get_extensions()
+        );
+
+        Config::modify()->set(DocumentConverterConfig::class, 'enabled', false);
+        DocumentConverterConfig::apply();
+
+        $this->assertSame([OtherExtension::class], DocumentConverterPage::get_extensions());
+    }
+
+    /**
      * Every feature class has to appear in _config/features.yml, which the README points at as the
      * one place to see what this module does.
      */

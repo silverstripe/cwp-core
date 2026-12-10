@@ -56,6 +56,7 @@ trait FeatureToggle
      */
     protected static function removeFromArray(string $class, string $name, array $values): void
     {
+        // Read the inherited value: set() replaces what the class inherits, so it must carry it all.
         $current = Config::inst()->get($class, $name);
         if (!is_array($current)) {
             return;
