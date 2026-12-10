@@ -22,7 +22,9 @@ use Monolog\Handler\HandlerInterface;
 use Monolog\Handler\TestHandler;
 use Monolog\Logger;
 use Psr\Log\LoggerInterface;
+use ReflectionClass;
 use SilverStripe\Admin\LeftAndMain;
+use SilverStripe\Assets\File;
 use SilverStripe\Control\Middleware\CanonicalURLMiddleware;
 use SilverStripe\Control\Session;
 use SilverStripe\Core\Config\Config;
@@ -36,6 +38,7 @@ use SilverStripe\Security\Validation\EntropyPasswordValidator;
 use SilverStripe\Security\Validation\PasswordValidator;
 use SilverStripe\Security\Validation\RulesPasswordValidator;
 use SilverStripe\i18n\i18n;
+use Symfony\Component\Yaml\Yaml;
 
 /**
  * Covers the feature classes that own configuration rather than behaviour. Each applies its
@@ -502,6 +505,118 @@ class ConfigFeatureTest extends SapphireTest
     }
 
     /**
+     * Check the YAML values each feature compares against match the copies held in its PHP config
+     */
+    public function testFeatureConfigMatchesTheModuleYaml()
+    {
+        $core = $this->moduleYaml('config.yml', 'cwpcoreconfig');
+        $this->assertContains(
+            CmsStylesConfig::config()->get('stylesheet'),
+            $core[LeftAndMain::class]['extra_requirements_css']
+        );
+
+        $page = $this->moduleYaml('documentconverter.yml', 'cwpdocumentconverterconfig');
+        $this->assertContains(DocumentConverterConfig::config()->get('page_extension'), $page['Page']['extensions']);
+
+        $logging = $this->moduleYaml('logging.yml', 'cwpcorelogging')[Injector::class];
+        $this->assertSame(
+            ['pushHandler', ['%$' . LoggingConfig::config()->get('handler_service')]],
+            $logging[LoggerInterface::class]['calls'][LoggingConfig::config()->get('handler_call')]
+        );
+
+        $oembed = $this->moduleYaml('oembed.yml', 'cwpoembedconfig')[Injector::class];
+        $this->assertSame(
+            [['proxy' => OEmbedConfig::config()->get('proxy')]],
+            $oembed[OEmbedConfig::config()->get('client_service')]['constructor']
+        );
+
+        $strength = $this->moduleYaml('security.yml', 'cwppasswordstrength')[Injector::class];
+        $this->assertSame(
+            PasswordStrengthConfig::config()->get('validator_properties'),
+            $strength[PasswordValidator::class]['properties']
+        );
+
+        $queuedJobs = $this->moduleYaml('queuedjobs.yml', 'cwpqueuedjobsconfig')[Injector::class];
+        $this->assertSame(
+            QueuedJobsConfig::config()->get('runner'),
+            $queuedJobs[QueuedJobsConfig::config()->get('service')]['properties']['queueRunner']
+        );
+
+        $ssl = $this->moduleYaml('security.yml', 'cwpsecurity')[Injector::class][CanonicalURLMiddleware::class];
+        $this->assertTrue($ssl['properties']['ForceSSL']);
+        $this->assertSame(SslConfig::config()->get('patterns'), $ssl['properties']['ForceSSLPatterns']);
+        $this->assertSame(SslConfig::config()->get('enabled_envs'), $ssl['properties']['EnabledEnvs']);
+        $domain = $this->moduleYaml('security.yml', 'cwpsslredirectdomain')[Injector::class];
+        $this->assertSame(
+            SslConfig::config()->get('secure_domain'),
+            $domain[CanonicalURLMiddleware::class]['properties']['ForceSSLDomain']
+        );
+
+        $textExtraction = $this->moduleYaml('textextraction.yml', 'cwptextextraction');
+        $this->assertSame(
+            TextExtractionConfig::config()->get('cache_class'),
+            $textExtraction[Injector::class][TextExtractionConfig::config()->get('cache_service')]['class']
+        );
+        $this->assertContains(
+            TextExtractionConfig::config()->get('file_extension'),
+            $textExtraction[File::class]['extensions']
+        );
+    }
+
+    /**
+     * Check each feature reverts the exact value its YAML sets back to the framework default
+     */
+    public function testDisablingRevertsTheValueTheModuleYamlSets()
+    {
+        $cases = [
+            [SessionConfig::class, Session::class, 'timeout', 'config.yml', 'cwpcoreconfig'],
+            [SessionConfig::class, LeftAndMain::class, 'session_keepalive_ping', 'config.yml', 'cwpcoreconfig'],
+            [PasswordFieldConfig::class, PasswordField::class, 'autocomplete', 'config.yml', 'cwpcoreconfig'],
+            [
+                MemberSecurityConfig::class,
+                Member::class,
+                'lock_out_after_incorrect_logins',
+                'config.yml',
+                'cwpcoreconfig',
+            ],
+            [LocaleConfig::class, i18n::class, 'default_locale', 'config.yml', 'cwplocaleconfig'],
+            [
+                PasswordEncryptionConfig::class,
+                Security::class,
+                'password_encryption_algorithm',
+                'encryptors.yml',
+                'cwpencryptors',
+            ],
+            [
+                PasswordStrengthConfig::class,
+                RulesPasswordValidator::class,
+                'min_length',
+                'security.yml',
+                'cwppasswordstrength',
+            ],
+            [
+                PasswordStrengthConfig::class,
+                RulesPasswordValidator::class,
+                'min_test_score',
+                'security.yml',
+                'cwppasswordstrength',
+            ],
+        ];
+
+        foreach ($cases as [$feature, $class, $name, $file, $block]) {
+            $moduleValue = $this->moduleYaml($file, $block)[$class][$name];
+            $default = (new ReflectionClass($class))->getDefaultProperties()[$name] ?? null;
+            $this->assertNotSame($default, $moduleValue, "$class.$name must differ from its default to be checked");
+
+            Config::modify()->set($class, $name, $moduleValue);
+            Config::modify()->set($feature, 'enabled', false);
+            $feature::apply();
+
+            $this->assertSame($default, Config::inst()->get($class, $name), "$feature did not revert $class.$name");
+        }
+    }
+
+    /**
      * Every feature class has to appear in _config/features.yml, which the README points at as the
      * one place to see what this module does.
      */
@@ -531,6 +646,24 @@ class ConfigFeatureTest extends SapphireTest
         $this->assertNotEmpty($classes);
 
         return $classes;
+    }
+
+    /**
+     * Parse one named block of this module's YAML, whatever environment or modules it is limited to
+     */
+    private function moduleYaml(string $file, string $name): array
+    {
+        $chunks = preg_split('/^---\s*$/m', file_get_contents(__DIR__ . '/../../_config/' . $file));
+        $chunks = array_values(array_filter($chunks, fn ($chunk) => trim($chunk) !== ''));
+
+        foreach ($chunks as $i => $chunk) {
+            $header = Yaml::parse($chunk);
+            if (is_array($header) && (array_change_key_case($header)['name'] ?? null) === $name) {
+                return Yaml::parse($chunks[$i + 1]);
+            }
+        }
+
+        $this->fail("No block named $name in _config/$file");
     }
 
     /**
