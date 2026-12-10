@@ -40,6 +40,9 @@ class TextExtractionConfig
      */
     private static string $file_extension = 'SilverStripe\TextExtraction\Extension\FileTextExtractable';
 
+    /**
+     * Put back the configuration this feature changes, when its flag is off
+     */
     public static function apply(): void
     {
         if (static::isEnabled()) {

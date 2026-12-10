@@ -31,6 +31,9 @@ class QueuedJobsConfig
      */
     private static string $runner_default = '%$Symbiote\QueuedJobs\Tasks\Engines\QueueRunner';
 
+    /**
+     * Put back the configuration this feature changes, when its flag is off
+     */
     public static function apply(): void
     {
         if (static::isEnabled()) {

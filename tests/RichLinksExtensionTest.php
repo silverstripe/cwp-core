@@ -41,6 +41,9 @@ class RichLinksExtensionTest extends SapphireTest
         );
     }
 
+    /**
+     * Check disabling RichLinksExtension returns content unchanged
+     */
     public function testDisablingLeavesContentUntouched()
     {
         Config::modify()->set(RichLinksExtension::class, 'enabled', false);

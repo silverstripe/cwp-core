@@ -31,6 +31,9 @@ class LoggingConfig
      */
     private static string $handler_call = 'pushSilverStripeSyslogHandler';
 
+    /**
+     * Put back the configuration this feature changes, when its flag is off
+     */
     public static function apply(): void
     {
         if (static::isEnabled()) {

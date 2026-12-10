@@ -27,6 +27,9 @@ trait FeatureToggle
      */
     private static bool $enabled = true;
 
+    /**
+     * Check whether this feature's flag is on
+     */
     public static function isEnabled(): bool
     {
         return (bool) static::config()->get('enabled');

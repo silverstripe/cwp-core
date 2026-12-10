@@ -28,6 +28,9 @@ class OEmbedConfig
      */
     private static string $proxy = '`SS_OUTBOUND_PROXY`:`SS_OUTBOUND_PROXY_PORT`';
 
+    /**
+     * Put back the configuration this feature changes, when its flag is off
+     */
     public static function apply(): void
     {
         if (static::isEnabled()) {

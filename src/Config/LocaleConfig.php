@@ -13,6 +13,9 @@ class LocaleConfig
 {
     use FeatureToggle;
 
+    /**
+     * Put back the configuration this feature changes, when its flag is off
+     */
     public static function apply(): void
     {
         if (static::isEnabled()) {

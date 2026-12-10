@@ -15,6 +15,9 @@ class FeatureGuardTest extends SapphireTest
 {
     protected $usesDatabase = false;
 
+    /**
+     * Check a group falls back to the cwp editor configuration while the flag is on
+     */
     public function testHtmlEditorConfigFallsBackToCwpWhileEnabled()
     {
         $group = Group::create();
@@ -22,6 +25,9 @@ class FeatureGuardTest extends SapphireTest
         $this->assertSame('cwp', $group->getHtmlEditorConfig());
     }
 
+    /**
+     * Check a group has no editor configuration fallback once the flag is off
+     */
     public function testDisablingHtmlEditorConfigLeavesTheGroupOnTheCmsDefault()
     {
         Config::modify()->set(CwpHtmlEditorConfig::class, 'enabled', false);
@@ -31,6 +37,9 @@ class FeatureGuardTest extends SapphireTest
         $this->assertNull($group->getHtmlEditorConfig());
     }
 
+    /**
+     * Check a group's own editor configuration wins whether or not the flag is on
+     */
     public function testAnExplicitGroupConfigurationWinsRegardlessOfTheFlag()
     {
         $group = Group::create();

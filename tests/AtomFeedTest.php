@@ -63,6 +63,9 @@ class AtomFeedTest extends SapphireTest
         $this->assertStringContainsString('application/atom+xml', $link);
     }
 
+    /**
+     * Check disabling CwpAtomFeed drops the Atom template and content type
+     */
     public function testDisablingFallsBackToRssOutput()
     {
         Config::modify()->set(CwpAtomFeed::class, 'enabled', false);
@@ -81,6 +84,9 @@ class AtomFeedTest extends SapphireTest
         );
     }
 
+    /**
+     * Check disabling CwpAtomFeed makes linkToFeed() add an RSS link tag
+     */
     public function testDisablingLinkToFeedUsesTheRssTag()
     {
         Config::modify()->set(CwpAtomFeed::class, 'enabled', false);

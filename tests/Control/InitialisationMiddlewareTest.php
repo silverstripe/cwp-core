@@ -121,6 +121,9 @@ class InitialisationMiddlewareTest extends FunctionalTest
         $this->assertArrayHasKey('strict-transport-security', $response->getHeaders());
     }
 
+    /**
+     * Check disabling InitialisationMiddleware sets no proxy and adds neither security header
+     */
     public function testDisablingTheMiddlewareSkipsEveryHeaderAndTheProxy()
     {
         Config::modify()->set(InitialisationMiddleware::class, 'enabled', false);

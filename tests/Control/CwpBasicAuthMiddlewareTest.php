@@ -109,6 +109,9 @@ class CwpBasicAuthMiddlewareTest extends SapphireTest
         $this->assertArrayHasKey('ACCESS_UAT_SERVER', $this->middleware->providePermissions());
     }
 
+    /**
+     * Check disabling CwpBasicAuthMiddleware lets a request through without credentials
+     */
     public function testDisablingSkipsBasicAuthEntirely()
     {
         Config::modify()->set(CwpBasicAuthMiddleware::class, 'enabled', false);

@@ -24,6 +24,9 @@ class DocumentConverterConfig
      */
     private static string $page_extension = 'SilverStripe\DocumentConverter\PageExtension';
 
+    /**
+     * Put back the configuration this feature changes, when its flag is off
+     */
     public static function apply(): void
     {
         $pageClass = static::config()->get('page_class');

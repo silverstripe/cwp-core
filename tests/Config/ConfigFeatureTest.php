@@ -46,6 +46,9 @@ class ConfigFeatureTest extends SapphireTest
 {
     protected $usesDatabase = false;
 
+    /**
+     * Check enabled features leave the module's session timeout and lockout threshold in place
+     */
     public function testDefaultsAreLeftInPlaceWhileEnabled()
     {
         SessionConfig::apply();
@@ -55,6 +58,9 @@ class ConfigFeatureTest extends SapphireTest
         $this->assertSame(5, Config::inst()->get(Member::class, 'lock_out_after_incorrect_logins'));
     }
 
+    /**
+     * Check every feature class ships with its flag on
+     */
     public function testEveryFeatureIsEnabledByDefault()
     {
         foreach ($this->featureClasses() as $class) {
@@ -65,6 +71,9 @@ class ConfigFeatureTest extends SapphireTest
         }
     }
 
+    /**
+     * Check disabling SessionConfig restores the framework's session timeout and keepalive ping
+     */
     public function testDisablingSessionConfigRestoresFrameworkDefaults()
     {
         Config::modify()->set(SessionConfig::class, 'enabled', false);
@@ -74,6 +83,9 @@ class ConfigFeatureTest extends SapphireTest
         $this->assertTrue(Config::inst()->get(LeftAndMain::class, 'session_keepalive_ping'));
     }
 
+    /**
+     * Check disabling a feature leaves a value the project configured itself
+     */
     public function testDisablingAFeatureLeavesAProjectConfiguredValueAlone()
     {
         Config::modify()->set(Session::class, 'timeout', 3600);
@@ -87,6 +99,9 @@ class ConfigFeatureTest extends SapphireTest
         );
     }
 
+    /**
+     * Check disabling MemberSecurityConfig restores the framework's lockout threshold
+     */
     public function testDisablingMemberSecurityConfigRestoresFrameworkDefaults()
     {
         Config::modify()->set(MemberSecurityConfig::class, 'enabled', false);
@@ -95,6 +110,9 @@ class ConfigFeatureTest extends SapphireTest
         $this->assertSame(10, Config::inst()->get(Member::class, 'lock_out_after_incorrect_logins'));
     }
 
+    /**
+     * Check disabling LocaleConfig restores the framework's default locale
+     */
     public function testDisablingLocaleConfigRestoresFrameworkDefault()
     {
         // The test suite runs on en_US, so put the module's own value back before disabling
@@ -105,6 +123,9 @@ class ConfigFeatureTest extends SapphireTest
         $this->assertSame('en_US', Config::inst()->get(i18n::class, 'default_locale'));
     }
 
+    /**
+     * Check disabling PasswordFieldConfig restores the framework's autocomplete setting
+     */
     public function testDisablingPasswordFieldConfigRestoresFrameworkDefault()
     {
         $this->assertFalse(Config::inst()->get(PasswordField::class, 'autocomplete'));
@@ -115,6 +136,9 @@ class ConfigFeatureTest extends SapphireTest
         $this->assertNull(Config::inst()->get(PasswordField::class, 'autocomplete'));
     }
 
+    /**
+     * Check disabling PasswordEncryptionConfig restores blowfish hashing
+     */
     public function testDisablingPasswordEncryptionConfigRestoresFrameworkDefault()
     {
         $this->assertSame('pbkdf2_sha512', Config::inst()->get(Security::class, 'password_encryption_algorithm'));
@@ -125,6 +149,9 @@ class ConfigFeatureTest extends SapphireTest
         $this->assertSame('blowfish', Config::inst()->get(Security::class, 'password_encryption_algorithm'));
     }
 
+    /**
+     * Check the NZISM password strength rules are set through config
+     */
     public function testPasswordStrengthConfigAppliesNzismRules()
     {
         $this->assertSame(10, Config::inst()->get(RulesPasswordValidator::class, 'min_length'));
@@ -132,6 +159,9 @@ class ConfigFeatureTest extends SapphireTest
         $this->assertSame(6, Config::inst()->get(PasswordValidator::class, 'historic_count'));
     }
 
+    /**
+     * Check disabling PasswordStrengthConfig restores the entropy validator
+     */
     public function testDisablingPasswordStrengthConfigRestoresEntropyValidator()
     {
         // SapphireTest::setUp() calls Member::set_password_validator(null), which removes this
@@ -147,6 +177,9 @@ class ConfigFeatureTest extends SapphireTest
         $this->assertSame(8, Config::inst()->get(RulesPasswordValidator::class, 'min_length'));
     }
 
+    /**
+     * Check the login and API URL patterns and environments are set on the canonical URL middleware
+     */
     public function testSslConfigForcesSslOnLoginAndApiUrls()
     {
         $spec = Config::inst()->get(Injector::class, CanonicalURLMiddleware::class);
@@ -156,6 +189,9 @@ class ConfigFeatureTest extends SapphireTest
         $this->assertSame(['live', 'test'], $spec['properties']['EnabledEnvs']);
     }
 
+    /**
+     * Check disabling SslConfig turns ForceSSL off and drops its patterns and environments
+     */
     public function testDisablingSslConfigStopsForcingSsl()
     {
         Config::modify()->set(SslConfig::class, 'enabled', false);
@@ -207,6 +243,9 @@ class ConfigFeatureTest extends SapphireTest
         );
     }
 
+    /**
+     * Check disabling PasswordStrengthConfig leaves a project's own validator class alone
+     */
     public function testDisablingPasswordStrengthConfigLeavesAProjectsOwnValidatorAlone()
     {
         $this->setModulePasswordValidatorSpec();
@@ -219,6 +258,9 @@ class ConfigFeatureTest extends SapphireTest
         $this->assertSame('App\Security\StrictPasswordValidator', $spec['class']);
     }
 
+    /**
+     * Check disabling CmsStylesConfig removes only the CWP stylesheet
+     */
     public function testDisablingCmsStylesConfigOnlyRemovesTheCwpStylesheet()
     {
         Config::modify()->merge(LeftAndMain::class, 'extra_requirements_css', ['app:css/admin.css']);
@@ -267,6 +309,9 @@ class ConfigFeatureTest extends SapphireTest
         $this->assertArrayHasKey('app:css/admin.css', $css);
     }
 
+    /**
+     * Check disabling OEmbedConfig drops the proxy and keeps the client class
+     */
     public function testDisablingOEmbedConfigLeavesTheServiceUsable()
     {
         $service = OEmbedConfig::config()->get('client_service');
@@ -363,6 +408,9 @@ class ConfigFeatureTest extends SapphireTest
         );
     }
 
+    /**
+     * Check disabling QueuedJobsConfig puts the runner back to the queued jobs module's default
+     */
     public function testDisablingQueuedJobsConfigReturnsTheRunnerToTheModulesOwnDefault()
     {
         $service = QueuedJobsConfig::config()->get('service');
