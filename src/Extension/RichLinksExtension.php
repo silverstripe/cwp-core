@@ -22,7 +22,6 @@ class RichLinksExtension extends Extension
 {
     use FeatureToggle;
 
-
     /**
      * @var array
      */

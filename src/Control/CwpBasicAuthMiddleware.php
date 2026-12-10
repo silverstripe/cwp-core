@@ -11,7 +11,6 @@ class CwpBasicAuthMiddleware extends BasicAuthMiddleware implements PermissionPr
 {
     use FeatureToggle;
 
-
     /**
      * Whitelisted IP addresses will not be given a basic authentication prompt when other basic authentication
      * rules via {@link BasicAuthMiddleware} are enabled.

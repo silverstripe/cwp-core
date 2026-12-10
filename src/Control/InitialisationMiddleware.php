@@ -14,7 +14,6 @@ class InitialisationMiddleware implements HTTPMiddleware
 {
     use FeatureToggle;
 
-
     /**
      * Disable the automatically added 'X-XSS-Protection' header that is added to all responses. This should be left
      * alone in most circumstances to include the header. Refer to Mozilla Developer Network for more information:

@@ -13,7 +13,6 @@ class CwpHtmlEditorConfig extends Extension
 {
     use FeatureToggle;
 
-
     /**
      * @return string|null
      *
