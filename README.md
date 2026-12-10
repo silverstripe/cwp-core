@@ -42,12 +42,17 @@ A value your project has already set is left alone, so you can disable a feature
 | `en_GB` site locale | `CWP\Core\Config\LocaleConfig` | The locale returns to the framework default of `en_US`, which changes date formatting and locale dropdowns. |
 | NZISM password strength rules | `CWP\Core\Config\PasswordStrengthConfig` | Passwords are scored on entropy by the framework default validator, rather than requiring 10 characters across 3 of 4 character classes. |
 | SHA-512 via PBKDF2 password hashing | `CWP\Core\Config\PasswordEncryptionConfig` | New and changed passwords are hashed with blowfish. Existing hashes keep working, because the algorithm is recorded per member. |
-| HTTPS redirects for login and API URLs | `CWP\Core\Config\SslConfig` | Nothing redirects a plain HTTP request at the application layer. The platform still terminates TLS. |
+| HTTPS redirects for login and API URLs | `CWP\Core\Config\SslConfig` | Nothing redirects a plain HTTP request at the application layer. The platform still terminates TLS. Read the warning below before using this. |
 | Errors sent to syslog and on to Graylog | `CWP\Core\Config\LoggingConfig` | The syslog handler is removed from the shared logger, so errors no longer reach Graylog. |
 | oEmbed lookups through the egress proxy | `CWP\Core\Config\OEmbedConfig` | oEmbed lookups go direct, which fails on environments with no outbound access. |
 | Doorman as the queued jobs runner | `CWP\Core\Config\QueuedJobsConfig` | The runner falls back to whatever `symbiote/silverstripe-queuedjobs` configures. |
 | Text extraction from uploaded files | `CWP\Core\Config\TextExtractionConfig` | Files are no longer text extractable, and the extraction cache returns to that module's default. |
 | Word document import on pages | `CWP\Core\Config\DocumentConverterConfig` | The document import is removed from the page edit form. |
+
+> [!WARNING]
+> Disabling `CwpBasicAuthMiddleware` leaves a UAT site open to the public, unless your project protects it another way, such as with `BasicAuth.entire_site_protected`.
+>
+> Disabling `SslConfig` on a UAT site that still uses basic authentication means plain HTTP requests are no longer redirected to HTTPS, so the basic authentication username and password can be sent unencrypted.
 
 ### Settings within a feature
 
